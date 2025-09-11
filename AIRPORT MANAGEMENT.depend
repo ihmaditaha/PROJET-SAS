@@ -1,0 +1,16 @@
+# depslib dependency file v1.0
+1757598494 source:c:\users\youcode\desktop\projet-sas\main.c
+	"functions.c"
+
+1757598473 source:c:\users\youcode\desktop\projet-sas\functions.c
+	"functions.h"
+
+1757598671 c:\users\youcode\desktop\projet-sas\functions.h
+	<stdio.h>
+	<string.h>
+	<stdlib.h>
+	<stdbool.h>
+
+1757598473 c:\users\youcode\desktop\projet-sas\functions.c
+	"functions.h"
+
