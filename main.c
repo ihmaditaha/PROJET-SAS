@@ -14,7 +14,7 @@ typedef struct Avion{
     int idAvion;
     char modele[50];
     int capacite;
-    char statut[20];
+    char statut[50];
     date dateEntree;
 }avion;
 
@@ -28,6 +28,7 @@ void AjoutAp(airport Ap);
 void Menu();
 void AjoutAv(airport Ap, int nbrAv, int id);
 void MenuTri();
+void MenuModif();
 void TriModele(avion Av[], int nombreAvs);
 void TriId(avion Av[], int nombreAvs);
 void TriCap(avion Av[], int nombreAvs);
@@ -36,11 +37,16 @@ int ModeleBinarysearch(avion Av[], int nbrAv, char searching[]);
 void AvAfficher(avion Av[], int nbrAv);
 void AvSort(avion A[], int nombreAvs, int ch);
 void ApAfficher(airport Ap);
+void ModifierId(avion Av[], int nombreAvs, int id);
+void ModifierModele(avion Av[], int nombreAvs, char smodele[]);
+void RechercherID(avion Av[], int nbrAv, int id);
+void RechercherModele(avion Av[], int nbrAv, char searching[]);
 void Attend();
 
 int main() {
-    int ch,ch1,nbrAp=0,nbrAv=0,id=0;
+    int ch,ch1,sais,nbrAp=0,nbrAv=0,id=0;
     airport Arprt;
+    char searching[50];
     AjoutAp(Arprt);
     do{
         Menu();
@@ -50,10 +56,20 @@ int main() {
                 printf("Merci d'avoir utiliser mon programme.\n");
                 break;
             case 1:
-                AjoutAv(Arprt,nbrAv,id);
+                AjoutAv(Arprt,Arprt.nbAvions,id);
                 break;
             case 2:
-                AvAfficher(Arprt.flotte,nbrAv);
+                MenuModif();
+                scanf("%d%*c", &ch);
+                if (ch==1){
+                    printf("Donner l'ID à modifier.\n");
+                    scanf("%d%*c", &sais);
+                    ModifierId(Arprt.flotte,nbrAv,sais);
+                }else if (ch==2){
+                    printf("Donner le modele à modifier.\n");
+                    scanf("%[^\n]%*c", &searching);
+                    ModifierModele(Arprt.flotte,nbrAv,searching);
+                }
                 break;
             case 3:
 
@@ -159,6 +175,16 @@ void MenuTri(){
     printf("Choisir : ");
 }
 
+void MenuModif(){
+    system("cls");
+    printf("------- Menu de Tri: -------\n");
+    printf("1. Modifier par ID .\n");
+    printf("2. Modifier par Modèle .\n");
+    printf("3. Retourner à l'accueil .\n");
+    printf("0. Quitter\n");
+    printf("Choisir : ");
+}
+
 void AjoutAp(airport Ap) {
     system("cls");
     printf("----- Ajout d'aéroport -----\n");
@@ -172,7 +198,7 @@ void AjoutAp(airport Ap) {
 void AvAfficher(avion Av[], int nbrAv){
     printf("Avions : \n");
     for (int i = 0 ; i < nbrAv ; i++){
-        printf("ID : %d\t Modele : %s\t Capacite : %d\t Statut : %s\n", Av->idAvion, Av->modele, Av->capacite, Av->statut);
+        printf("ID : %d\t Modele : %s\t Capacite : %d\t Statut : %s\n", Av[i].idAvion, Av[i].modele, Av[i].capacite, Av[i].statut);
     }
     Attend();
 
@@ -188,7 +214,7 @@ void ApAfficher(airport Ap) {
 
 void AjoutAv(airport Ap, int nbrAv, int id) {
     system("cls");
-    int nbr;
+    int nbr,ch;
     printf("----- Ajout d'avion -----\n");
     printf("Quel est le nombre des avions à ajouter : ");
     scanf("%d%*c", &nbr);
@@ -196,14 +222,25 @@ void AjoutAv(airport Ap, int nbrAv, int id) {
         printf("Modele : ");
         scanf("%[^\n]%*c", Ap.flotte[i].modele);
         id++;
-        printf("ID genéré est : %d\n",id);
-        printf("Capacité : ");
+        printf("ID genere est : %d\n",id);
+        Ap.flotte[i].idAvion=id;
+        printf("Capacite : ");
         scanf("%d%*c", &Ap.flotte[i].capacite);
-        printf("Statut : ");
-        scanf("%[^\n]%*c", Ap.flotte[i].statut);
+        printf("Choisir le statut a affecter : \n1.Disponible\n2.En maintenance\n3.En vol\n");
+        scanf("%d%*c", &ch);
+        if(ch==1){
+            strcpy(Ap.flotte[i].statut,"Disponible");
+        }else if(ch==2){
+            strcpy(Ap.flotte[i].statut,"En maintenance");
+        }else if(ch==3){
+            strcpy(Ap.flotte[i].statut,"En vol");
+        }else {
+            printf("Erreur dans l'ajout de statut");
+        }
+        printf("Statut : %s",Ap.flotte[i].statut);
         printf("\n");
     }
-    nbrAv+=nbr;
+    Ap.nbAvions+=nbr;
     printf("%d Avion(s) ajouté(s).\n",nbr);
     Attend();
 }
@@ -266,29 +303,88 @@ void AvSort(avion A[], int nombreAvs, int ch) {
     Attend();
 }
 
-void Modifier(avion Av[], int nombreAvs){
-
-}
-
-void Rechercher(avion Av[], int nbrAv, char searching[]){
+void ModifierId(avion Av[], int nombreAvs, int id){
     system("cls");
-    int i;
-    if (by == 1){
-        i = TitleBinarysearch(searching);
-        if (i>=0){
-            Details(i);
-        }else{
-            printf("Livre non trouvé, Veuillez verifier.");
+    printf("----- modification -----\n");
+    int s = IdBinarysearch(Av, nombreAvs, id);
+    if(s >= 0){
+        int cap, ch;
+        char modele[50];
+        printf("----- L'avion est trouvé -----\n");
+        printf("ID : %d\t Modele : %s\t Capacite : %d\t Statut : %s\n", Av[s].idAvion, Av[s].modele, Av[s].capacite, Av[s].statut);;
+        printf("donnez la nouvelle modele : ");
+        scanf("%d%*c", modele);
+        strcpy(Av[s].modele ,modele);
+        printf("donnez la nouvelle capacité : ");
+        scanf("%d%*c", &cap);
+        Av[s].capacite = cap ;
+        printf("Choisir le statut à affecter : \n1.Disponible\n2.En maintenance\n3.En vol\n");
+        scanf("%d%*c", &ch);
+        if(ch==1){
+            strcpy(Av[s].statut,"Disponible");
+        }else if(ch==2){
+            strcpy(Av[s].statut,"En maintenance");
+        }else if(ch==3){
+            strcpy(Av[s].statut,"En vol");
+        }else {
+            printf("Erreur dans l'ajout de statut");
         }
-    }else if (by == 2){
-        i = ISBNBinarysearch(searching);
-        if (i>=0){
-            Details(i);
-        }else{
-            printf("Livre non trouvé, Veuillez verifier.");
-        }
+        printf("Avion modefié avec succès.\n");
     }
     Attend();
+}
+
+void ModifierModele(avion Av[], int nombreAvs, char smodele[]){
+    system("cls");
+    printf("----- modification -----\n");
+    int s = ModeleBinarysearch(Av, nombreAvs, smodele);
+    if(s >= 0){
+        int cap, ch;
+        char modele[50];
+        printf("----- L'avion est trouvé -----\n");
+        printf("ID : %d\t Modele : %s\t Capacite : %d\t Statut : %s\n", Av[s].idAvion, Av[s].modele, Av[s].capacite, Av[s].statut);;
+        printf("donnez la nouvelle modele : ");
+        scanf("%d%*c", modele);
+        strcpy(Av[s].modele ,modele);
+        printf("donnez la nouvelle capacité : ");
+        scanf("%d%*c", &cap);
+        Av[s].capacite = cap ;
+        printf("Choisir le statut à affecter : \n1.Disponible\n2.En maintenance\n3.En vol\n");
+        scanf("%d%*c", &ch);
+        if(ch==1){
+            strcpy(Av[s].statut,"Disponible");
+        }else if(ch==2){
+            strcpy(Av[s].statut,"En maintenance");
+        }else if(ch==3){
+            strcpy(Av[s].statut,"En vol");
+        }else {
+            printf("Erreur dans l'ajout de statut");
+        }
+        printf("Avion modefié avec succès.\n");
+    }
+    Attend();
+}
+
+void RechercherID(avion Av[], int nbrAv, int id){
+    system("cls");
+    int i;
+    i = IdBinarysearch(Av,nbrAv,id);
+    if (i>=0){
+        printf("ID : %d\t Modele : %s\t Capacite : %d\t Statut : %s\n", Av[i].idAvion, Av[i].modele, Av[i].capacite, Av[i].statut);
+    }else{
+        printf("Avion non trouvé, Veuillez verifier.");
+    }
+    Attend();
+}
+
+void RechercherModele(avion Av[], int nbrAv, char searching[]){
+    int i;
+    i = ModeleBinarysearch(Av,nbrAv,searching);
+    if (i>=0){
+        printf("ID : %d\t Modele : %s\t Capacite : %d\t Statut : %s\n", Av[i].idAvion, Av[i].modele, Av[i].capacite, Av[i].statut);
+    }else{
+        printf(" non trouvé, Veuillez verifier.");
+    }
 }
 
 void Attend() {
